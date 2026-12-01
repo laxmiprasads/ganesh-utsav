@@ -156,7 +156,7 @@ export class Expenses implements OnInit {
     console.error('Request failed', err);
     const status = (err as { status?: number })?.status;
     const backendMessage = (err as { error?: { message?: string } })?.error?.message;
-    if (status === 0) return 'Backend is not reachable at http://localhost:8080. Start the backend and retry.';
+    if (status === 0) return `Backend is not reachable at ${this.api.backendUrl}. Please retry shortly.`;
     if (status === 401 || status === 403) return 'Your login expired. Please log in again.';
     return backendMessage || fallback;
   }

@@ -16,11 +16,36 @@ export class AuthService {
   private readonly apiUrl = environment.apiUrl;
   private readonly tokenKey = 'ganesh_utsav_token';
   private readonly userKey = 'ganesh_utsav_user';
-  private readonly tokenState = signal<string | null>(localStorage.getItem(this.tokenKey));
+  private readonly tokenState = signal<string | null>(this.readValidToken());
 
-  readonly isAuthenticated = computed(() => !!this.tokenState());
+  readonly isAuthenticated = computed(() => {
+    const token = this.tokenState();
+    return !!token && !this.isTokenExpired(token);
+  });
 
   constructor(private http: HttpClient, private router: Router) {}
+
+  private readValidToken(): string | null {
+    const token = localStorage.getItem(this.tokenKey);
+    if (!token || this.isTokenExpired(token)) {
+      localStorage.removeItem(this.tokenKey);
+      localStorage.removeItem(this.userKey);
+      return null;
+    }
+    return token;
+  }
+
+  private isTokenExpired(token: string): boolean {
+    try {
+      const payloadPart = token.split('.')[1];
+      if (!payloadPart) return true;
+      const base64 = payloadPart.replace(/-/g, '+').replace(/_/g, '/');
+      const payload = JSON.parse(atob(base64)) as { exp?: number };
+      return typeof payload.exp !== 'number' || payload.exp * 1000 <= Date.now();
+    } catch {
+      return true;
+    }
+  }
 
   login(username: string, password: string) {
     return this.http.post<LoginResponse>(`${this.apiUrl}/auth/login`, { username, password }).pipe(
@@ -37,7 +62,12 @@ export class AuthService {
   }
 
   token() {
-    return this.tokenState();
+    const token = this.tokenState();
+    if (token && this.isTokenExpired(token)) {
+      this.logout();
+      return null;
+    }
+    return token;
   }
 
   username() {

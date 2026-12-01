@@ -170,7 +170,6 @@ import { PdfReport, downloadPdfReport } from '../../core/utils/pdf-report';
 export class PublicAuctions implements OnInit {
   private api = inject(ApiService);
   private refreshService = inject(RefreshService);
-  private readonly backend = 'http://localhost:8080';
   rows = signal<Auction[]>([]);
   visible = signal<Auction[]>([]);
   searchText = '';
@@ -202,7 +201,7 @@ export class PublicAuctions implements OnInit {
   paymentsOf(row: Auction) { return row.payments ?? []; }
 
   /** Proof photos live on the backend, so their links are made absolute for the browser. */
-  proofLink(path: string) { return path.startsWith('http') ? path : this.backend + path; }
+  proofLink(path: string) { return this.api.assetUrl(path); }
 
   downloadReport() {
     const rows = this.visible();

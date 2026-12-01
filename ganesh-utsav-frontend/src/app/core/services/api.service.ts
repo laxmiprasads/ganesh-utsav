@@ -6,8 +6,13 @@ import { environment } from '../../../environments/environment';
 @Injectable({ providedIn: 'root' })
 export class ApiService {
   private readonly apiUrl = environment.apiUrl;
+  readonly backendUrl = this.apiUrl.replace(/\/api\/?$/, '');
 
   constructor(private http: HttpClient) {}
+
+  assetUrl(path: string) {
+    return path.startsWith('http') ? path : `${this.backendUrl}${path}`;
+  }
 
   publicDashboard() { return this.http.get<DashboardStats>(`${this.apiUrl}/public/dashboard`); }
   publicContributions(filters: Record<string, string | number | undefined> | string = {}) {

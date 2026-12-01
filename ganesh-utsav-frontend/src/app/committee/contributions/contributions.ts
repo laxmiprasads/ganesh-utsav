@@ -79,7 +79,6 @@ export class Contributions implements OnInit {
   private fb = inject(FormBuilder);
   private api = inject(ApiService);
   private refreshService = inject(RefreshService);
-  private readonly backend = 'http://localhost:8080';
   rows = signal<Contribution[]>([]);
   paymentMethod = signal('CASH');
   saving = signal(false);
@@ -118,7 +117,7 @@ export class Contributions implements OnInit {
   /** The data of the PDF report, built from the contributions currently on screen. */
   reportOptions(generated = new Date()): PdfReport {
     return contributionReport(this.rows(), {
-      backend: this.backend,
+      backend: this.api.backendUrl,
       search: this.search,
       generated,
       formatDate: (value, format) => this.datePipe.transform(value, format) ?? ''
@@ -130,7 +129,7 @@ export class Contributions implements OnInit {
     this.error.set('');
   }
 
-  fileLink(path: string) { return path.startsWith('http') ? path : this.backend + path; }
+  fileLink(path: string) { return this.api.assetUrl(path); }
 
   save() {
     if (this.form.invalid || this.saving()) return;
@@ -180,7 +179,7 @@ export class Contributions implements OnInit {
     console.error('Request failed', err);
     const status = (err as { status?: number })?.status;
     const backendMessage = (err as { error?: { message?: string } })?.error?.message;
-    if (status === 0) return 'Backend is not reachable at http://localhost:8080. Start the backend and retry.';
+    if (status === 0) return `Backend is not reachable at ${this.api.backendUrl}. Please retry shortly.`;
     if (status === 401 || status === 403) return 'Your login expired. Please log in again.';
     return backendMessage || fallback;
   }

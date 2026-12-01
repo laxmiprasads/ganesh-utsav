@@ -60,7 +60,6 @@ import { RefreshService } from '../../core/services/refresh.service';
 export class PublicContributions implements OnInit {
   private api = inject(ApiService);
   private refreshService = inject(RefreshService);
-  private readonly backend = 'http://localhost:8080';
   rows = signal<Contribution[]>([]);
   search = '';
   private datePipe = new DatePipe('en-IN');
@@ -88,7 +87,7 @@ export class PublicContributions implements OnInit {
 
   reportOptions(generated = new Date()): PdfReport {
     return contributionReport(this.rows(), {
-      backend: this.backend,
+      backend: this.api.backendUrl,
       search: this.search,
       generated,
       formatDate: (value, format) => this.datePipe.transform(value, format) ?? ''
@@ -96,6 +95,6 @@ export class PublicContributions implements OnInit {
   }
 
   fileLink(path: string) {
-    return path.startsWith('http') ? path : this.backend + path;
+    return this.api.assetUrl(path);
   }
 }

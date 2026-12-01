@@ -258,7 +258,6 @@ export class Auctions implements OnInit {
   payCashPayment = signal(true);
   today = new Date().toISOString().slice(0, 10);
   search = '';
-  private readonly backend = 'http://localhost:8080';
   private datePipe = new DatePipe('en-IN');
   private selectedFile: File | null = null;
   private payProof: File | null = null;
@@ -343,7 +342,7 @@ export class Auctions implements OnInit {
   /** Receipt ledger of an auction; older responses may not carry it yet, so it is normalised here. */
   paymentsOf(row: Auction) { return row.payments ?? []; }
   /** Proof photos live on the backend, so their links are made absolute for the browser. */
-  proofLink(path: string) { return path.startsWith('http') ? path : this.backend + path; }
+  proofLink(path: string) { return this.api.assetUrl(path); }
   /**
    * The API returns the winner as `winner`, while the form control is `winnerName`,
    * so the row is mapped explicitly (patching the row directly left the name blank and
@@ -505,7 +504,7 @@ export class Auctions implements OnInit {
     console.error('Request failed', err);
     const status = (err as { status?: number })?.status;
     const backendMessage = (err as { error?: { message?: string } })?.error?.message;
-    if (status === 0) return 'Backend is not reachable at http://localhost:8080. Start the backend and retry.';
+    if (status === 0) return `Backend is not reachable at ${this.api.backendUrl}. Please retry shortly.`;
     if (status === 401 || status === 403) return 'Your login expired. Please log in again, then retry.';
     if (status === 413) return 'Photo is too large. Please choose a smaller image.';
     if (status === 415) return 'Unsupported image format. Please upload a PNG or JPG photo.';

@@ -45,7 +45,8 @@ DB_PORT=3306
 DB_NAME=ganesh_utsav_db
 DB_USERNAME=root
 DB_PASSWORD=root
-CORS_ALLOWED_ORIGINS=https://ganesh-utsav-frontend-production.up.railway.app
+DB_SSL_MODE=DISABLED
+CORS_ALLOWED_ORIGINS=http://localhost:4200
 UPLOAD_DIR=uploads
 JWT_SECRET=replace-with-a-long-production-secret
 ```

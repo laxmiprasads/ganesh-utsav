@@ -4,6 +4,7 @@ import com.example.ganeshutsav.dto.*;
 import com.example.ganeshutsav.service.*;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -19,6 +20,11 @@ public class PublicControllers {
         this.contributionService = contributionService;
         this.expenseService = expenseService;
         this.auctionService = auctionService;
+    }
+
+    @GetMapping("/health")
+    public Map<String, String> health() {
+        return Map.of("status", "UP");
     }
 
     @GetMapping("/dashboard")
